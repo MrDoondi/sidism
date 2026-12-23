@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sidism-db
+    environment:
+      POSTGRES_USER: sidism
+      POSTGRES_PASSWORD: sidism_local
+      POSTGRES_DB: sidism
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - sidism-db-data:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sidism -d sidism"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  sidism-db-data:

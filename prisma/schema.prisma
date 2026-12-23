@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ServiceCategory {
+  TECHNOLOGY
+  AI_AUTOMATION
+  DIGITAL
+  UNSURE
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_REVIEW
+  CLOSED
+}
+
+enum NotifyStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum CustomerConfirmStatus {
+  SKIPPED
+  PENDING
+  SENT
+  FAILED
+}
+
+model Enquiry {
+  id                    String                @id @default(uuid()) @db.Uuid
+  reference             String                @unique @db.VarChar(20)
+  fullName              String                @map("full_name") @db.VarChar(120)
+  businessEmail         String                @map("business_email") @db.VarChar(254)
+  projectDescription    String                @map("project_description") @db.VarChar(4000)
+  companyName           String?               @map("company_name") @db.VarChar(160)
+  country               String?               @db.VarChar(80)
+  phone                 String?               @db.VarChar(32)
+  serviceCategory       ServiceCategory?      @map("service_category")
+  privacyConsent        Boolean               @map("privacy_consent")
+  ipHash                String                @map("ip_hash") @db.VarChar(64)
+  submissionFingerprint String                @map("submission_fingerprint") @db.VarChar(64)
+  status                EnquiryStatus         @default(NEW)
+  notifyStatus          NotifyStatus          @default(PENDING) @map("notify_status")
+  notifyAttempts        Int                   @default(0) @map("notify_attempts")
+  lastNotifyError       String?               @map("last_notify_error") @db.VarChar(200)
+  lastNotifyAt          DateTime?             @map("last_notify_at")
+  customerConfirmStatus CustomerConfirmStatus @default(SKIPPED) @map("customer_confirm_status")
+  createdAt             DateTime              @default(now()) @map("created_at")
+  updatedAt             DateTime              @updatedAt @map("updated_at")
+
+  @@index([businessEmail])
+  @@index([createdAt])
+  @@index([notifyStatus])
+  @@index([submissionFingerprint, createdAt])
+  @@map("enquiries")
+}
+
+model RateLimitBucket {
+  key       String   @id @db.VarChar(80)
+  count     Int
+  expiresAt DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("rate_limit_buckets")
+}

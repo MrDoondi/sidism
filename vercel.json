@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "node scripts/migrate-deploy.mjs && npm run build",
+  "crons": [
+    {
+      "path": "/api/internal/enquiries/retry-notifications",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}
